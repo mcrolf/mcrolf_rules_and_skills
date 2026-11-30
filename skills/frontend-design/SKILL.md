@@ -21,6 +21,8 @@ Read only the relevant sections of [design-principles.md](references/design-prin
 | Forms | *Form Design Patterns*: fewer questions, clear labels, validation and recovery |
 | Visual refinement | *Refactoring UI*: hierarchy, consistent scales, deliberate spacing and depth |
 
+For color decisions (choosing, extending, or reviewing a palette, or assigning color roles), read the relevant sections of [color-combinations.md](references/color-combinations.md), based on Sanzo Wada's *A Dictionary of Color Combinations*.
+
 ## Avoid template and AI slop
 
 Use Tailwind or component libraries when appropriate; retain reliable behavior while choosing a composition suited to the task. Revise these signals when they lack a product reason:
