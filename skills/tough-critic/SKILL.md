@@ -9,7 +9,7 @@ Find where the codebase fails the clean-code and domain-language principles. Del
 
 ## Inputs
 
-1. Read [references/clean-code.md](references/clean-code.md) and [references/heuristics.md](references/heuristics.md). Score design and naming against those checks.
+1. Read [references/clean-code/SKILL.md](references/clean-code/SKILL.md) and [references/clean-code/references/heuristics.md](references/clean-code/references/heuristics.md). Score design and naming against those checks. Load another file under `references/clean-code/references/` only when a finding needs its depth.
 2. Read [references/domain-language.md](references/domain-language.md).
 3. If scope is unclear, ask: whole repo, paths, a diff, or named subsystems. Default to the active workspace. Honor instructions that narrow or widen scope.
 

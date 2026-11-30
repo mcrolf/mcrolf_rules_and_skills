@@ -5,9 +5,9 @@ alwaysApply: true
 
 # Clean Code
 
-Before writing, changing, or reviewing code, read and apply `~/.agents/skills/clean-code/SKILL.md`. Read `heuristics.md` beside it only when that skill says to. If that path is missing and this rules repository is the workspace, read `skills/clean-code/SKILL.md`. If neither file can be read, say so and apply the fallback below.
+Before writing, changing, or reviewing code, read and apply `~/.agents/skills/clean-code/SKILL.md`. Read a file in its `references/` folder only when that skill routes you to it. If that path is missing and this rules repository is the workspace, read `skills/clean-code/SKILL.md`. If neither file can be read, say so and apply the fallback below.
 
-Project conventions win, then `domain-language`. Name the conflict when it changes the result. These checks are an original working guide associated with Robert C. Martin's *Clean Code*, not a copy of the book.
+Project conventions win, then `domain-language`. Name the conflict when it changes the result. These checks are an original working guide adapted from Robert C. Martin's *Clean Code* and *The Clean Coder*, not a copy of either book.
 
 ## Fallback
 
