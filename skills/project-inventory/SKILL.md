@@ -2,25 +2,49 @@
 name: project-inventory
 description: >-
   Builds and updates a personal inventory of development projects as HTML and
-  a PDF rendered from that HTML, in ~/Development/Project_Inventory. Records
-  project name, GitHub repos, server resources (provider, resource type, and
-  related facts), and other evidenced notes a developer needs to track those
-  projects. Use when the user asks for project-inventory, a project inventory,
-  an inventory report of their Development folder, or to track GitHub repos
-  and server resources across local projects. If no projects are specified,
-  ask which Development projects to include. If the report already exists,
-  ask whether to include new projects or update an existing project.
+  a PDF rendered from that HTML. Records project name, GitHub repos, server
+  resources (provider, resource type, and related facts), and other evidenced
+  notes a developer needs to track those projects. On first use, asks which
+  folder holds the projects and where to save the report, then remembers both.
+  Use when the user asks for project-inventory, a project inventory, an
+  inventory report of their projects folder, or to track GitHub repos and
+  server resources across local projects. If no projects are specified, ask
+  which projects to include. If the report already exists, ask whether to
+  include new projects or update an existing project.
 ---
 
 # Project Inventory
 
-Keep one inventory report for the projects in the user's Development folder. The report is HTML, plus a PDF rendered from that HTML.
+Keep one inventory report for the projects in the user's projects folder. The report is HTML, plus a PDF rendered from that HTML.
 
-## Where it lives
+This skill names no folders of its own. The user chooses them, and the skill remembers the choice in `preferences.json`.
 
-Use `~/Development/Project_Inventory/`. Create that folder when it is missing. Do not create `~/Development` itself. If that folder is missing, ask where the Development folder is and wait.
+## Preferences
 
-Stable files, so a later run finds the same report:
+`preferences.json` sits next to this file. It is personal to this machine, so it is git-ignored and never committed. Shape:
+
+```json
+{
+  "projects_folder": "/absolute/path/to/projects",
+  "report_folder": "/absolute/path/to/report"
+}
+```
+
+Before anything else, read `preferences.json`.
+
+- **Missing, or a field is empty:** ask the user two questions, then wait.
+  1. Which folder holds the projects to inventory?
+  2. Where should the report be saved? Offer `Project_Inventory` inside the projects folder as the default.
+- **Present:** say which two folders you are using in one line, and continue.
+- **The user asks to change a folder:** use the new one and update `preferences.json`.
+
+Expand `~` and relative paths to absolute paths before saving. Write `preferences.json` as UTF-8 with two-space indent, only after the user answers or confirms.
+
+The projects folder must already exist. If it does not, say so and ask again. Do not create it. Create the report folder when it is missing.
+
+## Report files
+
+Stable files in the report folder, so a later run finds the same report:
 
 - `projects.json`: the inventory record. The HTML is rendered from it, so one project can change without dropping the others.
 - `inventory.html`
@@ -32,18 +56,18 @@ If `inventory.html` exists and `projects.json` does not, stop and ask before rep
 
 Read the user's message first. Ask only for a choice they have not already made, then wait.
 
-No report yet, and no projects specified: list the candidate projects in the Development folder and ask which of those projects they want in the inventory report.
+No report yet, and no projects specified: list the candidate projects in the projects folder and ask which of those projects they want in the inventory report.
 
 The report already exists, and they did not already say what to change: ask if they would like to include new projects or update an existing project inside the report.
 
-- Include new projects: list Development projects that are not already in the report, ask which to add, wait, then append those entries.
+- Include new projects: list projects in the projects folder that are not already in the report, ask which to add, wait, then append those entries.
 - Update an existing project: list the projects already in the report, ask which to update, wait, then refresh only those entries.
 
 A named project that is already in the report is an update, not a second copy. Leave every unselected project as it is, including its notes.
 
 ## Candidates
 
-A candidate is a directory directly inside the Development folder with a `.git` directory or a project manifest (`package.json`, `pyproject.toml`, `setup.py`, `Cargo.toml`, `go.mod`, `Gemfile`, `pom.xml`, `build.gradle`, `build.gradle.kts`, `composer.json`, `Package.swift`, `mix.exs`, `pubspec.yaml`, or a `.sln` file). Skip `Project_Inventory`, hidden directories, and files.
+A candidate is a directory directly inside the projects folder with a `.git` directory or a project manifest (`package.json`, `pyproject.toml`, `setup.py`, `Cargo.toml`, `go.mod`, `Gemfile`, `pom.xml`, `build.gradle`, `build.gradle.kts`, `composer.json`, `Package.swift`, `mix.exs`, `pubspec.yaml`, or a `.sln` file). Skip the report folder, hidden directories, and files.
 
 Show each candidate as its directory name and its GitHub remote, or "no GitHub remote". Do not inspect server resources until they choose. If they name a folder that was not listed, use that folder and say what was missing.
 
@@ -68,16 +92,16 @@ A server resource has `provider`, `resource_type`, `name`, `region`, and `eviden
 
 Look for: `fly.toml`, `vercel.json`, `.vercel/project.json`, `render.yaml`, `railway.toml`, `railway.json`, `Dockerfile`, `docker-compose.yml`, `supabase/config.toml`, `convex.json`, `wrangler.toml`, `netlify.toml`, `app.yaml`, `serverless.yml`, `Procfile`, `app.json`, `amplify.yml`, `sst.config.*`, Terraform or Pulumi files, and deploy workflows in `.github/workflows`. A Dockerfile with no host is provider unknown and resource type container. Skip `node_modules`, lockfiles, and vendored dependencies.
 
-Set `updated` to today's date (`YYYY-MM-DD`) and `development_root` to the absolute Development folder. Write `projects.json` as UTF-8 with two-space indent. On an update, replace that project in place. On an add, append.
+Set `updated` to today's date (`YYYY-MM-DD`) and `projects_root` to the absolute projects folder. An older record may name this field `development_root`; rename it to `projects_root` when you next write the file. Write `projects.json` as UTF-8 with two-space indent. On an update, replace that project in place. On an add, append.
 
 ```json
 {
   "updated": "2026-11-07",
-  "development_root": "/Users/example/Development",
+  "projects_root": "/path/to/projects",
   "projects": [
     {
       "name": "example",
-      "path": "/Users/example/Development/example",
+      "path": "/path/to/projects/example",
       "summary": "One sentence from the README.",
       "repos": [{ "url": "https://github.com/example/example", "remote": "origin" }],
       "server_resources": [
@@ -104,11 +128,11 @@ Set `updated` to today's date (`YYYY-MM-DD`) and `development_root` to the absol
 From this skill's directory (the folder that contains this file):
 
 ```bash
-python3 scripts/render_inventory.py "$HOME/Development/Project_Inventory"
+python3 scripts/render_inventory.py "<report folder>"
 ```
 
-Pass the `Project_Inventory` directory you created when it is not under `~/Development`. The script writes `inventory.html`, then `inventory.pdf` from that HTML. If it cannot render the PDF, it leaves the HTML in place, keeps the previous PDF if there was one, and exits with a reason. Say that reason in chat. The HTML is then newer than the PDF.
+Pass the absolute report folder from `preferences.json`. The script writes `inventory.html`, then `inventory.pdf` from that HTML. If it cannot render the PDF, it leaves the HTML in place, keeps the previous PDF if there was one, and exits with a reason. Say that reason in chat. The HTML is then newer than the PDF.
 
 Then give the absolute paths of the HTML and the PDF, which projects were added or updated, and any unknowns the user needs to fill.
 
-Follow the no-em-dash rule in the report text and the chat summary. The renderer escapes record text; write facts, not HTML.
+Follow `references/writing.md` (no em dashes) in the report text and the chat summary. The renderer escapes record text; write facts, not HTML.

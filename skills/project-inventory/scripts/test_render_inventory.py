@@ -17,7 +17,7 @@ import render_inventory as renderer
 def sample_inventory() -> renderer.Inventory:
     project = renderer.Project(
         name='Rules <script>',
-        path="/Users/example/Development/rules",
+        path="/path/to/projects/rules",
         summary="",
         repos=(
             renderer.Repo("https://github.com/example/rules", "origin"),
@@ -44,7 +44,7 @@ def sample_inventory() -> renderer.Inventory:
         notes="",
         unknowns=(),
     )
-    return renderer.Inventory("2026-11-07", "/Users/example/Development", (project, other))
+    return renderer.Inventory("2026-11-07", "/path/to/projects", (project, other))
 
 
 class RenderInventoryTest(unittest.TestCase):
@@ -53,7 +53,7 @@ class RenderInventoryTest(unittest.TestCase):
 
         self.assertIn("Project Inventory", html)
         self.assertIn("2026-11-07", html)
-        self.assertIn("/Users/example/Development", html)
+        self.assertIn("/path/to/projects", html)
         self.assertNotIn("<script>", html)
         self.assertIn("Rules &lt;script&gt;", html)
         self.assertIn("https://github.com/example/rules", html)
@@ -71,7 +71,7 @@ class RenderInventoryTest(unittest.TestCase):
         self.assertIn('class="n">1</span><span class="l">Providers', html)
 
     def test_empty_inventory_states_that_no_projects_are_recorded(self):
-        html = renderer.render_html(renderer.Inventory("2026-11-07", "/Users/example/Development", ()))
+        html = renderer.render_html(renderer.Inventory("2026-11-07", "/path/to/projects", ()))
 
         self.assertIn("No projects in this inventory yet.", html)
         self.assertIn('class="n">0</span><span class="l">Projects', html)
@@ -80,13 +80,33 @@ class RenderInventoryTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "projects.json"
             path.write_text(
-                json.dumps({"updated": "2026-11-07", "development_root": "/tmp", "projects": [{}]}),
+                json.dumps({"updated": "2026-11-07", "projects_root": "/tmp", "projects": [{}]}),
                 encoding="utf-8",
             )
             with self.assertRaises(renderer.InventoryError) as raised:
                 renderer.load_record(path)
 
         self.assertIn("name", str(raised.exception))
+
+    def test_load_record_reads_the_legacy_development_root_field(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "projects.json"
+            path.write_text(
+                json.dumps({"updated": "2026-11-07", "development_root": "/path/to/projects", "projects": []}),
+                encoding="utf-8",
+            )
+            inventory = renderer.load_record(path)
+
+        self.assertEqual(inventory.projects_root, "/path/to/projects")
+
+    def test_load_record_rejects_a_record_without_a_projects_root(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "projects.json"
+            path.write_text(json.dumps({"updated": "2026-11-07", "projects": []}), encoding="utf-8")
+            with self.assertRaises(renderer.InventoryError) as raised:
+                renderer.load_record(path)
+
+        self.assertIn("projects_root", str(raised.exception))
 
     def test_host_is_the_url_host_not_a_substring(self):
         self.assertFalse(renderer.is_github("https://example.com/github.com/repo"))
@@ -100,7 +120,7 @@ class RenderInventoryTest(unittest.TestCase):
                 json.dumps(
                     {
                         "updated": "2026-11-07",
-                        "development_root": "/Users/example/Development",
+                        "projects_root": "/path/to/projects",
                         "projects": [
                             {
                                 "name": "rules",

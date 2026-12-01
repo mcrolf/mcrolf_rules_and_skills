@@ -72,13 +72,13 @@ class Project:
 @dataclass(frozen=True)
 class Inventory:
     updated: str
-    development_root: str
+    projects_root: str
     projects: tuple[Project, ...]
 
 
 def main(argv: list[str]) -> int:
     if len(argv) != 2:
-        print("Usage: render_inventory.py <Project_Inventory directory>", file=sys.stderr)
+        print("Usage: render_inventory.py <report folder>", file=sys.stderr)
         return 2
     directory = Path(argv[1])
     try:
@@ -111,7 +111,7 @@ def load_record(path: Path) -> Inventory:
     updated = required_text(raw, "updated", path.name)
     if DATE.fullmatch(updated) is None:
         raise InventoryError(f"{path.name} updated must be YYYY-MM-DD.")
-    root = required_text(raw, "development_root", path.name)
+    root = projects_root(raw, path.name)
     projects = raw.get("projects")
     if not isinstance(projects, list):
         raise InventoryError(f"{path.name} projects must be a list.")
@@ -120,6 +120,14 @@ def load_record(path: Path) -> Inventory:
         root,
         tuple(load_project(item, index) for index, item in enumerate(projects, start=1)),
     )
+
+
+def projects_root(raw: dict, label: str) -> str:
+    # Records written before the projects folder was configurable use development_root.
+    field = "projects_root" if "projects_root" in raw else "development_root"
+    if field not in raw:
+        raise InventoryError(f"{label} is missing projects_root.")
+    return required_text(raw, field, label)
 
 
 def load_project(item: object, index: int) -> Project:
@@ -216,7 +224,7 @@ def render_html(inventory: Inventory) -> str:
         raise InventoryError(f"Inventory template is missing: {TEMPLATE}")
     html = TEMPLATE.read_text(encoding="utf-8")
     html = fill(html, "UPDATED", escape(inventory.updated))
-    html = fill(html, "ROOT", f"<code>{escape(inventory.development_root)}</code>")
+    html = fill(html, "ROOT", f"<code>{escape(inventory.projects_root)}</code>")
     html = fill(html, "SUMMARY", render_summary(inventory))
     html = fill(html, "PROJECTS", render_projects(inventory.projects))
     return html

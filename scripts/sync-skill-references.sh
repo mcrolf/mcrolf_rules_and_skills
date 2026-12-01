@@ -18,6 +18,7 @@ copies=(
   "rules/domain-language.md      skills/tough-critic/references/domain-language.md"
   "rules/writing.md              skills/knowledge-bank/references/writing.md"
   "rules/writing.md              skills/pull-request/references/writing.md"
+  "rules/writing.md              skills/project-inventory/references/writing.md"
   "rules/token-efficiency.md     skills/knowledge-bank/references/token-efficiency.md"
   "rules/ongoing-development.md  skills/pull-request/references/ongoing-development.md"
 )
