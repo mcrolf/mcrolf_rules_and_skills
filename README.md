@@ -11,7 +11,7 @@ This repository contains:
 | `AGENTS.md` | Discovery, precedence, and where to read rules and skills |
 | `rules/*.md` | Always-on rules: parallel delegation, writing, token efficiency, domain language, clean code, ongoing development. `rules/*.mdc` symlinks to the same file for Cursor |
 | `skills/*/SKILL.md` | `clean-code`, `frontend-design`, `knowledge-bank`, `project-inventory`, `pull-request`, `react-best-practices`, `tough-critic`, `web-security`. Each skill folder is standalone |
-| `scripts/sync-skill-references.sh` | Copies rules and the clean-code skill folder into the skills that bundle them. `--check` reports stale copies |
+| `scripts/sync-skill-references.sh` | Copies rules and the clean-code and web-security skill folders into the skills that bundle them. `--check` reports stale copies |
 
 `AGENTS.md` looks for `~/.agents/rules` and `~/.agents/skills`. A clone by itself is not enough.
 
