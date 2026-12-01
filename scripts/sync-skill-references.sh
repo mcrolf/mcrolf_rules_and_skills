@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copy shared rules and the clean-code skill into each skill that bundles them,
+# Copy shared rules and the clean-code and web-security skills into each skill that bundles them,
 # so every skill folder works on its own.
 #   scripts/sync-skill-references.sh          copy sources over the bundled files
 #   scripts/sync-skill-references.sh --check  exit 1 if any bundled file is out of date
@@ -28,6 +28,7 @@ copies=(
 mirrors=(
   "skills/clean-code  skills/react-best-practices/references/clean-code"
   "skills/clean-code  skills/tough-critic/references/clean-code"
+  "skills/web-security  skills/tough-critic/references/web-security"
 )
 
 stale=0
