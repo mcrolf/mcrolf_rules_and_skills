@@ -1,0 +1,365 @@
+/*
+ * Liquid Aqua: Apple's Liquid Glass (HIG "Materials") with Mac OS X Aqua's gel
+ * tint, top gloss, bottom glow, and pinstripes.
+ *
+ * Two layers, as in the HIG:
+ *   Functional layer (navigation, buttons, tabs): `glass-chrome` with a
+ *     <GlassLens> child. Blurred, luminance-keeping glass with a hairline
+ *     specular rim, Aqua gloss, and edge refraction in Chromium.
+ *   Content layer (cards, lists, panels): `glass-sheet`, a thicker frosted
+ *     standard material with a faint pinstripe and top sheen.
+ * Accent: `glass-gel` tints a control with Aqua blue; `glass-selected` is the
+ * blue gel capsule that marks the current tab or page.
+ *
+ * Theme: tokens live on :root (light) and .dark. The rim and bevel are also
+ * declared on any .dark element, so a dark subtree (controls over a photo)
+ * gets dark glass in either theme.
+ *
+ * Host tokens, each with a fallback: --card and --foreground (solid surface
+ * and text for the fallbacks), --radius-3xl (sheet radius), --ease-spring
+ * (the tab indicator's spring; a linear() spring is better than the fallback).
+ */
+
+:root {
+  /* Content layer: standard material. Opaque enough for body text over a busy photo. */
+  --glass: rgb(255 255 255 / 0.74);
+  --glass-border: rgb(22 19 42 / 0.1);
+  --glass-highlight: rgb(255 255 255 / 0.9);
+  --glass-shadow: 0 1px 2px rgb(22 19 42 / 0.06), 0 12px 32px rgb(22 19 42 / 0.08);
+  --glass-stripe: rgb(22 19 42 / 0.05);
+  --glass-sheen: rgb(255 255 255 / 0.28);
+
+  /* Functional layer: Liquid Glass tints. */
+  --glass-chrome: rgb(250 250 253 / 0.18);
+  --glass-chrome-hover: rgb(255 255 255 / 0.4);
+  --glass-clear: transparent;
+  --glass-dim: rgb(0 0 0 / 0.35);
+
+  /* Aqua gel. White labels on it pass 4.5:1 over the light page. */
+  --glass-gel: rgb(0 96 205 / 0.88);
+  --glass-gel-hover: rgb(0 96 205 / 0.96);
+  --glass-gel-solid: rgb(0 86 185);
+  --glass-gel-foreground: #fff;
+  --glass-gel-glow: rgb(150 225 255 / 0.85);
+  --glass-glow: rgb(190 230 255 / 0.55);
+  --glass-gloss: linear-gradient(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.05));
+
+  /* Rim, bevel, and lift. */
+  --glass-rim-strong: rgb(255 255 255 / 1);
+  --glass-rim-soft: rgb(22 19 42 / 0.14);
+  --glass-glint: rgb(255 255 255 / 0.85);
+  --glass-shade: rgb(22 19 42 / 0.07);
+  --glass-inner-glow: rgb(255 255 255 / 0.1);
+  --glass-lift: 0 1px 2px rgb(22 19 42 / 0.1), 0 4px 14px rgb(22 19 42 / 0.08);
+}
+
+.dark {
+  --glass: rgb(18 15 36 / 0.74);
+  --glass-border: rgb(161 192 203 / 0.16);
+  --glass-highlight: rgb(255 255 255 / 0.08);
+  --glass-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 16px 40px rgb(0 0 0 / 0.35);
+  --glass-stripe: rgb(255 255 255 / 0.035);
+  --glass-sheen: rgb(255 255 255 / 0.04);
+
+  --glass-chrome: rgb(17 18 34 / 0.62);
+  --glass-chrome-hover: rgb(38 38 60 / 0.66);
+  --glass-clear: rgb(255 255 255 / 0.01);
+  /* Softer gloss on dark glass, so wide bars do not read as chrome tubes. */
+  --glass-gloss: linear-gradient(rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.01));
+
+  --glass-rim-strong: rgb(255 255 255 / 0.5);
+  --glass-rim-soft: rgb(255 255 255 / 0.24);
+  --glass-glint: rgb(255 255 255 / 0.3);
+  --glass-shade: rgb(0 0 0 / 0.18);
+  --glass-inner-glow: rgb(255 255 255 / 0.03);
+  --glass-lift: 0 1px 3px rgb(0 0 0 / 0.3), 0 10px 28px rgb(0 0 0 / 0.35);
+}
+
+/*
+ * Composite tokens. Declared on .dark elements too, so they resolve against
+ * the dark tokens inside a dark subtree.
+ * The rim is a hairline, brightest toward the light (top-left) with a lesser
+ * catch bottom-right. The bevel makes a thick rounded slab: a glint along the
+ * inner top-left edge and a soft shade low inside.
+ */
+:root,
+.dark {
+  --glass-rim-gradient: conic-gradient(
+    var(--glass-rim-soft) 0% 20%,
+    color-mix(in srgb, var(--glass-rim-strong) 60%, var(--glass-rim-soft)) 37.5%,
+    var(--glass-rim-soft) 55% 68%,
+    var(--glass-rim-strong) 87.5%,
+    var(--glass-rim-soft) 100%
+  );
+  --glass-bevel:
+    inset 2px 2px 2px -1px var(--glass-glint), inset -1px -1px 1px -0.5px var(--glass-glint),
+    inset 0 -8px 12px -8px var(--glass-shade), inset 0 0 12px var(--glass-inner-glow);
+}
+
+/* ------------------------------ Content layer ------------------------------ */
+
+/*
+ * Standard material for cards, lists, and panels. Radius 24px; rows inside a
+ * sheet are flush, so the sheet clips their hover fill.
+ */
+@utility glass-sheet {
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-3xl, 1.5rem);
+  background-color: var(--glass);
+  background-image:
+    linear-gradient(var(--glass-sheen), transparent 3rem),
+    repeating-linear-gradient(var(--glass-stripe) 0 1px, transparent 1px 3px);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow);
+  backdrop-filter: blur(28px) saturate(1.5);
+  -webkit-backdrop-filter: blur(28px) saturate(1.5);
+}
+
+/* Small capsule in the content layer (tags, counts): standard material with gel gloss. */
+@utility glass-token {
+  border: 1px solid var(--glass-border);
+  border-radius: 9999px;
+  background-color: var(--glass);
+  background-image: linear-gradient(rgb(255 255 255 / 0.45), rgb(255 255 255 / 0) 55%);
+  box-shadow: inset 0 -3px 5px -3px rgb(150 200 255 / 0.5);
+  backdrop-filter: blur(16px) saturate(1.5);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+}
+
+/* ---------------------------- Functional layer ---------------------------- */
+
+/*
+ * Regular Liquid Glass. It keeps the luminance of what is behind it: dark over
+ * dark content, milky over light content. Blur, flatten contrast, lift
+ * brightness a little, boost saturation. --glass-backdrop is declared on the
+ * element so variants can change its inputs.
+ */
+@utility glass-chrome {
+  --glass-backdrop: blur(var(--glass-blur, 22px)) contrast(var(--glass-contrast, 0.9))
+    brightness(var(--glass-brightness, 1.08)) saturate(var(--glass-saturate, 1.3));
+  border: 1px solid var(--glass-rim-soft);
+  background-color: var(--glass-tint, var(--glass-chrome));
+  box-shadow: var(--glass-bevel), var(--glass-lift);
+  backdrop-filter: var(--glass-backdrop);
+  -webkit-backdrop-filter: var(--glass-backdrop);
+}
+
+/* Clear variant, for controls over photos and video: no fill, almost no blur. */
+@utility glass-chrome-clear {
+  --glass-tint: var(--glass-clear);
+  --glass-bevel: inset 2px 2px 2px -1px var(--glass-glint), inset -1px -1px 1px -0.5px var(--glass-glint);
+  --glass-blur: 0.75px;
+  --glass-contrast: 1;
+  --glass-brightness: 1;
+  --glass-saturate: 1.15;
+}
+
+/* The HIG's 35% dimming layer, for clear glass over bright imagery. */
+@utility glass-dim {
+  --glass-tint: var(--glass-dim);
+}
+
+/* Aqua gel tint for the primary action. White label; a brighter glow inside. */
+@utility glass-gel {
+  --glass-tint: var(--glass-gel);
+  --glass-glow: var(--glass-gel-glow);
+  --glass-gloss: linear-gradient(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.05));
+  color: var(--glass-gel-foreground);
+  text-shadow: 0 1px 2px rgb(0 30 90 / 0.45);
+}
+
+/* The current tab or page: a blue gel capsule with gloss and a bottom glow. */
+@utility glass-selected {
+  background:
+    linear-gradient(rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.04)) top / 100% 46% no-repeat,
+    var(--glass-gel);
+  color: var(--glass-gel-foreground);
+  box-shadow:
+    inset 0 -6px 10px -5px var(--glass-gel-glow),
+    0 1px 3px rgb(0 0 0 / 0.15);
+}
+
+/*
+ * The lens layer (src/components/ui/glass-lens.tsx) carries the material when
+ * present: tint, bevel, rim (::before), gloss (::after), and the backdrop.
+ */
+.glass-chrome:has(> .glass-lens) {
+  border-color: transparent;
+  background: none;
+  box-shadow: var(--glass-lift);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.glass-lens {
+  --glass-backdrop: blur(var(--glass-blur, 22px)) contrast(var(--glass-contrast, 0.9))
+    brightness(var(--glass-brightness, 1.08)) saturate(var(--glass-saturate, 1.3));
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background-color: var(--glass-tint, var(--glass-chrome));
+  box-shadow:
+    var(--glass-bevel),
+    inset 0 -8px 12px -5px var(--glass-glow);
+  backdrop-filter: var(--glass-backdrop);
+  -webkit-backdrop-filter: var(--glass-backdrop);
+  transition: background 200ms ease;
+}
+
+/* Specular rim: a 1px ring, masked so it never tints the face. */
+.glass-lens::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid transparent;
+  border-radius: inherit;
+  background: var(--glass-rim-gradient) border-box;
+  mask:
+    linear-gradient(#000 0 0) padding-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+/* Aqua gloss: a bright band across the top half, inset from the rim. */
+.glass-lens::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  left: 0.45rem;
+  right: 0.45rem;
+  height: 46%;
+  border-radius: 9999px 9999px 40% 40% / 9999px 9999px 60% 60%;
+  background: var(--glass-gloss);
+}
+
+.glass-lens[data-refracting] {
+  /*
+   * The SVG filter does the blur and color work itself: Chromium drops CSS
+   * filter functions after a reference filter in backdrop-filter, and stops
+   * painting the layer when they come before it.
+   */
+  backdrop-filter: var(--glass-lens-filter);
+}
+
+/*
+ * Inside a content sheet, the sheet's own blur is the backdrop root, so a lens
+ * there would only see the sheet. Keep tint, rim, and gloss; drop the backdrop.
+ */
+.glass-sheet .glass-lens,
+.glass-sheet .glass-chrome {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* The primary action throbs slowly, as Aqua's default button did. */
+@media (prefers-reduced-motion: no-preference) {
+  .glass-gel:not(:active, :disabled) {
+    animation: glass-gel-throb 1.8s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes glass-gel-throb {
+  to {
+    box-shadow:
+      var(--glass-lift),
+      0 0 18px rgb(70 160 255 / 0.55);
+  }
+}
+
+/*
+ * Selection capsule of a glass TabsList. It glides to the active tab on a
+ * spring, like the iOS tab bar's selection.
+ */
+.tabs-glass-indicator {
+  position: absolute;
+  top: 0.25rem;
+  bottom: 0.25rem;
+  left: 0;
+  width: var(--indicator-width, 0);
+  transform: translateX(var(--indicator-x, 0));
+  border-radius: 9999px;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 600ms var(--ease-spring, cubic-bezier(0.34, 1.56, 0.64, 1)),
+    width 600ms var(--ease-spring, cubic-bezier(0.34, 1.56, 0.64, 1)),
+    opacity 150ms ease;
+}
+
+[data-has-selection] > .tabs-glass-indicator {
+  opacity: 1;
+}
+
+[data-variant='glass'] > [data-slot='tabs-trigger'][data-state='active'] {
+  color: var(--glass-gel-foreground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabs-glass-indicator {
+    transition: none;
+  }
+}
+
+/* -------------------------------- Fallbacks -------------------------------- */
+
+/* No backdrop blur: solid surfaces, gel stays solid blue. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-sheet,
+  .glass-token,
+  .glass-chrome,
+  .glass-lens {
+    --glass-tint: var(--card, Canvas);
+    background-color: var(--card, Canvas);
+  }
+
+  .glass-gel,
+  .glass-gel > .glass-lens {
+    --glass-tint: var(--glass-gel-solid);
+    background-color: var(--glass-gel-solid);
+  }
+}
+
+/* Reduce Transparency: opaque materials, no blur, no stripes. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-sheet,
+  .glass-token,
+  .glass-chrome,
+  .glass-lens {
+    --glass-tint: var(--card, Canvas);
+    background-color: var(--card, Canvas);
+    background-image: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .glass-gel,
+  .glass-gel > .glass-lens {
+    --glass-tint: var(--glass-gel-solid);
+    background-color: var(--glass-gel-solid);
+  }
+
+  .glass-selected {
+    background: var(--glass-gel-solid);
+  }
+}
+
+/* Increase Contrast: opaque materials with a solid outline. */
+@media (prefers-contrast: more) {
+  .glass-chrome,
+  .glass-lens {
+    --glass-tint: var(--card, Canvas);
+    --glass-rim-gradient: linear-gradient(var(--foreground, CanvasText), var(--foreground, CanvasText));
+  }
+
+  .glass-gel,
+  .glass-gel > .glass-lens {
+    --glass-tint: var(--glass-gel-solid);
+    background-color: var(--glass-gel-solid);
+  }
+
+  .glass-selected {
+    background: var(--glass-gel-solid);
+    outline: 1px solid var(--foreground, CanvasText);
+  }
+}
