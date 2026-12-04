@@ -7,7 +7,7 @@ description: Write pull request titles and descriptions that name the subject, e
 
 Write the title and description from what the branch actually changes. All PR text follows [references/writing.md](references/writing.md), [references/domain-language.md](references/domain-language.md), and the Writing section below. Opening a PR follows [references/ongoing-development.md](references/ongoing-development.md): ask the user first.
 
-If the repository has a PR template (`.github/pull_request_template.md` or similar), fill its sections with the content below instead of replacing it.
+If the repository has a PR template (`.github/pull_request_template.md` or similar), fill its sections with the content below instead of replacing it. Add the footer at the end either way.
 
 ## Gather the facts
 
@@ -67,6 +67,16 @@ Show that the change worked, not just that checks ran.
   - One-way: hard or impossible to reverse once merged or deployed (a destructive or data-rewriting migration, removing a public API, field, or route, deleting data, publishing a release, or a decision others will build on). Name what makes it one-way and the rollback plan or mitigation.
 - **Blast radius**: name what can break if the change is wrong: which users, services, data, callers, or environments, and how the failure would show up. Base it on the diff and its callers, not a guess.
 
+### Footer
+
+End every description with a horizontal rule and this line, exactly as written:
+
+```text
+Generated using https://github.com/mcrolf/mcrolf_rules_and_skills/tree/main/skills/pull-request
+```
+
+Keep it when updating an existing PR. Add it if it is missing.
+
 ## Writing
 
 Apply [references/writing.md](references/writing.md), including its punctuation rules. Its product-copy guidance carries over to PRs as follows:
@@ -107,6 +117,10 @@ Apply [references/writing.md](references/writing.md), including its punctuation 
 
 - **Door**: <Two-way or One-way>. <Why, and for a one-way door the rollback plan or mitigation.>
 - **Blast radius**: <what can break if this is wrong, and how it would show up.>
+
+---
+
+Generated using https://github.com/mcrolf/mcrolf_rules_and_skills/tree/main/skills/pull-request
 ```
 
 ## Check before submitting
@@ -117,4 +131,5 @@ Apply [references/writing.md](references/writing.md), including its punctuation 
 - The testing section matches what actually ran.
 - The evidence is real output or a real artifact that shows the change working, or the PR says there is none.
 - Merge danger names the door type with a reason, and the blast radius names what can break.
+- The description ends with the footer line, exactly as written.
 - The text passes the Writing section and the punctuation rules in [references/writing.md](references/writing.md).
