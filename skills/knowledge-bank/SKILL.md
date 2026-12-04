@@ -56,7 +56,7 @@ docs/knowledge-bank/
 
 ## Writing and done
 
-Be concise. Use domain language. Diagrams are Mermaid in markdown unless the user asks for another format. Summarize long copyrighted specs; do not paste them. Follow [references/writing.md](references/writing.md) and [references/token-efficiency.md](references/token-efficiency.md).
+Be concise. Use domain language. Write every doc for a newcomer in plain words, as the Guides and documentation section of [references/writing.md](references/writing.md) describes. Diagrams are Mermaid in markdown unless the user asks for another format. Summarize long copyrighted specs; do not paste them. Follow [references/writing.md](references/writing.md) and [references/token-efficiency.md](references/token-efficiency.md).
 
 Done when the user was asked for attachments or waived that step, `INDEX.md` and the evidenced core docs exist, and glossary, features, and architecture share terms. In chat, give the absolute bank path, what was included, what is missing, and any attachment-versus-code conflict.
 

@@ -74,6 +74,7 @@ Apply [references/writing.md](references/writing.md), including its punctuation 
 - State facts the diff, issue, or conversation establishes. If a detail is unknown, say so or ask. Do not guess at causes, impact, or results.
 - Use plain sentences that name the change and its effect. No pitch language, slogans, or claims like "significantly improves" without evidence.
 - Do not add a summary or closing sentence that repeats the sections above it.
+- Write steps to test, migrate, or roll back in the plain words its Guides and documentation section asks for. Use no jargon outside the domain language.
 
 ## Template
 
