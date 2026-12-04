@@ -10,6 +10,7 @@ Adapt the principles to the target platform and browser conventions; copying App
 - Adapt to space, enlarged text, orientation, and localization without clipping.
 - Keep controls familiar and consistent. Support assistive technology, accessibility preferences, and multiple sensory channels.
 - Communicate actions and outcomes clearly. Preserve essential information when effects are reduced; keep people in control.
+- For Apple-style rounded corners, Apple uses `corner-shape: squircle;` for its continuous (squircle) curve. The property shapes the curve that `border-radius` sets, so keep the radius. Browsers without support draw ordinary round corners, so treat it as progressive enhancement.
 
 Sources: [HIG](https://developer.apple.com/design/human-interface-guidelines/), [Layout](https://developer.apple.com/design/human-interface-guidelines/layout), [Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility), [Motion](https://developer.apple.com/design/human-interface-guidelines/motion).
 
