@@ -5,7 +5,7 @@ description: React principles for hooks, effects, refs, state, lists, and compon
 
 # React Best Practices
 
-Apply this when reading or writing React components. Prefer principles over rote patterns. Follow the project's React and TypeScript conventions first. Names and structure follow [references/domain-language.md](references/domain-language.md) and [references/clean-code/SKILL.md](references/clean-code/SKILL.md). When the project uses TypeScript, also load `typescript-best-practices` if that skill exists.
+Apply this when reading or writing React components. Prefer principles over rote patterns. Follow the project's React and TypeScript conventions first. Names and structure follow [references/domain-language.md](references/domain-language.md) and [references/clean-code/SKILL.md](references/clean-code/SKILL.md). That file is a copy of the `clean-code` skill, so skip it if `clean-code` is already loaded. When the project uses TypeScript, also load `typescript-best-practices` if that skill exists.
 
 ## Effects are escape hatches
 
