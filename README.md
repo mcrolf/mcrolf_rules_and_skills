@@ -11,6 +11,8 @@ This repository contains:
 | `AGENTS.md` | Discovery, precedence, and where to read rules and skills |
 | `rules/*.md` | Always-on rules: parallel delegation, writing, token efficiency, domain language, clean code, ongoing development. `rules/*.mdc` symlinks to the same file for Cursor |
 | `skills/*/SKILL.md` | `clean-code`, `frontend-design`, `knowledge-bank`, `liquid-aqua-ui`, `project-inventory`, `pull-request`, `react-best-practices`, `tough-critic`, `web-security`. Each skill folder is standalone |
+| `hooks/*.py` | Claude Code hooks that enforce two of the rules |
+| `.githooks/pre-commit` | Stops a commit here when a skill's copy of a rule is out of date |
 | `scripts/sync-skill-references.sh` | Copies rules and the clean-code and web-security skill folders into the skills that bundle them. `--check` reports stale copies |
 
 `AGENTS.md` looks for `~/.agents/rules` and `~/.agents/skills`. A clone by itself is not enough.
@@ -105,6 +107,36 @@ When you finish, tell me to confirm the eight skills under Customize → Skills.
 ```text
 Link the skills from this repository into ~/.cursor/skills so I can sync them for Cloud Agents. Skip any destination that is already a real directory, and tell me which ones you skipped. Then tell me to turn on Settings → Agents → Sync Skills for Cloud Agents. Only ~/.cursor/skills syncs, and the synced skills stay private to me.
 ```
+
+## Hooks
+
+A hook is a small script that runs by itself at a set moment. These hooks work in Claude Code only.
+
+| Script | When it runs | What it does |
+| --- | --- | --- |
+| `protect-default-branch.py` | Before Claude edits a file or runs a shell command | Blocks file edits, `git commit`, and `git push` on the default branch, such as `main` |
+| `flag-em-dashes.py` | After Claude edits a file | Tells Claude to replace any em dashes it just added |
+
+The first hook skips files Git ignores and new repositories with no commits. It cannot see every case. A shell command that writes a file on `main` still works, and so does Git run inside another script.
+
+To turn the hooks on, paste this in Claude Code:
+
+```text
+Turn on the hooks from this repository for every Claude Code project.
+
+- Link each script in hooks/, except test_hooks.py, into ~/.agents/hooks/.
+- In ~/.claude/settings.json, add a PreToolUse hook with the matcher "Edit|Write|NotebookEdit|Bash" that runs "$HOME/.agents/hooks/protect-default-branch.py".
+- In the same file, add a PostToolUse hook with the matcher "Edit|Write|NotebookEdit" that runs "$HOME/.agents/hooks/flag-em-dashes.py".
+- Keep every other setting. Run the scripts directly, not through python3. Python exits with code 2 when a script is missing, and Claude Code reads code 2 as "block".
+```
+
+To turn on the commit check in your clone, run this once:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+To test all the hooks, run `python3 hooks/test_hooks.py`. You should see `OK` on the last line.
 
 ## T3 Code
 

@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Stop the commit when a skill's bundled copy of a rule or skill is out of date.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+if ! scripts/sync-skill-references.sh --check; then
+  echo "Run scripts/sync-skill-references.sh, stage the changes, and commit again." >&2
+  exit 1
+fi
