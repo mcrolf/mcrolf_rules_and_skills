@@ -19,6 +19,39 @@ This repository contains:
 
 Each skill carries copies of the rules and guides it uses in `references/`, so a skill folder works when installed on its own. The files in `rules/` and `skills/clean-code/` are the sources. After editing one, run `scripts/sync-skill-references.sh` and commit the updated copies. Open this repository in a provider you already use, paste the shared prompt, then paste the prompt for each provider you want.
 
+## What's included
+
+Here is a short summary of every rule and skill, so you can see what each one does without opening it. The [hooks](#hooks) have their own section below.
+
+### Rules
+
+A rule is always on. The agent applies every rule before it plans or starts a task.
+
+| Rule | What it asks the agent to do |
+| --- | --- |
+| [`clean-code`](rules/clean-code.md) | Before writing, changing, or reviewing code, apply the `clean-code` skill. Use clear names, small focused functions, and the project's own conventions. Add abstraction only for a present need. |
+| [`domain-language`](rules/domain-language.md) | Use the project's own names for things in code, UI, docs, and chat. Point out a term that does not match the codebase. Do not add a second name for something that already exists. |
+| [`ongoing-development`](rules/ongoing-development.md) | Start each new feature on its own branch, never on `main`. When the work is done and its checks pass, commit and push. Ask before opening a pull request. |
+| [`parallel-delegation`](rules/parallel-delegation.md) | Hand independent subtasks to subagents so they run at the same time without getting in the way of work in progress. Pick the model that fits each subtask, and keep expensive models off simple work. |
+| [`token-efficiency`](rules/token-efficiency.md) | Read, search, edit, and reply with less waste. Still finish the whole task, and never skip security, error handling, accessibility, or verification to save tokens. |
+| [`writing`](rules/writing.md) | Write product copy from real facts, not marketing templates. Write guides and docs in plain words a newcomer can follow. Use no em dashes. |
+
+### Skills
+
+A skill is a set of instructions the agent loads when a task needs it, or when you name it, such as `/pull-request` in Claude Code.
+
+| Skill | Use it to |
+| --- | --- |
+| [`clean-code`](skills/clean-code/SKILL.md) | Write, change, review, or refactor code. Covers names, functions, layout, errors, boundaries, modules, tests, concurrency, and code smells, with a deeper reference file for each. |
+| [`frontend-design`](skills/frontend-design/SKILL.md) | Design, build, or review pages, components, and apps. Gives each product a look that fits it, and checks the work against WCAG 2.1 AA for accessibility. |
+| [`knowledge-bank`](skills/knowledge-bank/SKILL.md) | Write a set of project docs from the code and any files you attach: architecture, user flows, features, a domain glossary, data models, and other key facts. |
+| [`liquid-aqua-ui`](skills/liquid-aqua-ui/SKILL.md) | Style a web app with Liquid Aqua: Apple's Liquid Glass for navigation and controls, plus the blue gel, gloss, and pinstripes of Mac OS X Aqua. Comes with CSS, a refraction component for React or plain JavaScript, accessibility fallbacks, and steps to check the result. |
+| [`project-inventory`](skills/project-inventory/SKILL.md) | Keep an HTML and PDF report of your projects, with their GitHub repos, server resources, and other notes. The first time, it asks which folder holds your projects and where to save the report, then remembers. |
+| [`pull-request`](skills/pull-request/SKILL.md) | Write a pull request title and description. It names what changed, the problems fixed, each new feature, the testing done, and how risky the merge is. |
+| [`react-best-practices`](skills/react-best-practices/SKILL.md) | Read or write React components. Covers hooks, effects, refs, state, lists, and component design, including when not to use an effect. |
+| [`tough-critic`](skills/tough-critic/SKILL.md) | Review a whole codebase against `clean-code` and `domain-language`, plus `web-security` if you ask. Writes an HTML or PDF report of problems and suggested fixes. It does not change the code unless you ask. |
+| [`web-security`](skills/web-security/SKILL.md) | Build or review web apps and APIs safely. Covers threat modeling, injection, XSS, sign-in, sessions, access control, files, secrets, dependencies, server hardening, LLM features, and security testing, mapped to OWASP Top 10:2025 and ASVS 5.0. |
+
 ## One rule, no AGENTS.md
 
 Copy or link that rule's `.md` file into the directory the harness already loads. The file is the rule. `description` and `alwaysApply` are Cursor fields on top of the markdown.
@@ -99,7 +132,7 @@ If you cannot edit User Rules yourself, show me that text and tell me to paste i
 
 Do not link these rules into a project's .cursor/rules unless I ask for that project. The .mdc names are symlinks to the .md rules, with alwaysApply set, and Cursor loads those names from .cursor/rules. The User Rule is what covers every project.
 
-When you finish, tell me to confirm the eight skills under Customize → Skills.
+When you finish, tell me to confirm the nine skills under Customize → Skills.
 ```
 
 `~/.agents/skills` stays on this machine. Cursor does not copy it to Cloud Agents, Agents Window remote SSH, or self-hosted workers. To use the same skills there, paste this as well:
