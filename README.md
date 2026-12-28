@@ -132,7 +132,7 @@ If you cannot edit User Rules yourself, show me that text and tell me to paste i
 
 Do not link these rules into a project's .cursor/rules unless I ask for that project. The .mdc names are symlinks to the .md rules, with alwaysApply set, and Cursor loads those names from .cursor/rules. The User Rule is what covers every project.
 
-When you finish, tell me to confirm the eight skills under Customize → Skills.
+When you finish, tell me to confirm the nine skills under Customize → Skills.
 ```
 
 `~/.agents/skills` stays on this machine. Cursor does not copy it to Cloud Agents, Agents Window remote SSH, or self-hosted workers. To use the same skills there, paste this as well:
