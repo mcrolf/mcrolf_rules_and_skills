@@ -14,7 +14,7 @@ Before planning or starting a task, apply every `*.md` file in `~/.agents/rules/
 @~/.agents/rules/clean-code.md
 @~/.agents/rules/ongoing-development.md
 
-Claude Code loads the files on the `@` lines by itself. If their text is not already in your context, open and read each one before you start. Read any other `*.md` file in that directory too, and add an `@` line here when you add a rule. A `.mdc` file with the same stem is the Cursor name for that rule; apply the rule once.
+Claude Code loads the files on the `@` lines by itself. Codex and Cursor get the same text from the `load-shared-rules.py` hook. If their text is not already in your context, open and read each one before you start. Read any other `*.md` file in that directory too, and add an `@` line here when you add a rule. A `.mdc` file with the same stem is the Cursor name for that rule; apply the rule once.
 
 Before code, documentation, configuration, or test changes, also read applicable local guidance, in order:
 
@@ -32,7 +32,7 @@ Read a `SKILL.md` before using a skill whose name, description, or invocation po
 - `~/.cursor/skills-cursor/*/SKILL.md` and `~/.cursor/skills/*/SKILL.md`
 - Repository `.agents/skills/*/SKILL.md` and `.cursor/skills/*/SKILL.md`
 
-Do not list every skill file when the catalog already has the match. Resolve a skill's scripts, templates, assets, and docs relative to that skill directory unless it says otherwise. Use resources the active provider can run.
+If two skills share a name, use the one in `~/.agents/skills/`. Do not list every skill file when the catalog already has the match. Resolve a skill's scripts, templates, assets, and docs relative to that skill directory unless it says otherwise. Use resources the active provider can run.
 
 ## When tools compete
 

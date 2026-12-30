@@ -149,5 +149,60 @@ class PreCommit(unittest.TestCase):
             self.assertEqual(subprocess.run([hook], cwd=copy, capture_output=True).returncode, 1)
 
 
+class LoadSharedRules(unittest.TestCase):
+    def setUp(self):
+        self.home = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.home)
+        self.write(".agents/AGENTS.md", "# Top\n\n@~/.agents/rules/b.md\n@~/.agents/rules/gone.md\n")
+        self.write(".agents/rules/a.md", "---\nalwaysApply: true\n---\n\nRule A")
+        self.write(".agents/rules/b.md", "Rule B")
+        self.write(".agents/skills/demo/SKILL.md", "---\nname: demo\ndescription: >-\n  Does\n  things\n---\nBody")
+
+    def write(self, name, text):
+        path = os.path.join(self.home, name)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w") as file:
+            file.write(text)
+        return path
+
+    def run_loader(self, target, event=None):
+        result = subprocess.run([os.path.join(HOOKS, "load-shared-rules.py"), target], input=json.dumps(event or {}),
+                                capture_output=True, text=True, check=True, env={**os.environ, "HOME": self.home})
+        return json.loads(result.stdout)
+
+    def test_loads_every_rule_and_skill(self):
+        text = self.run_loader("cursor")["additional_context"]
+        self.assertLess(text.index("Rule B"), text.index("Rule A"))
+        self.assertNotIn("alwaysApply", text)
+        self.assertIn("Could not read ~/.agents/rules/gone.md", text)
+        self.assertIn("~/.agents/skills/demo/SKILL.md (Does things)", text)
+
+    def test_points_to_rules_that_do_not_fit(self):
+        self.write(".agents/rules/c.md", "x" * 70000)
+        text = self.run_loader("cursor")["additional_context"]
+        self.assertIn("did not fit here. Read each one before you start:\n- ~/.agents/rules/c.md", text)
+
+    def test_reports_missing_instructions(self):
+        os.remove(os.path.join(self.home, ".agents/AGENTS.md"))
+        self.assertIn("Could not read ~/.agents/AGENTS.md", self.run_loader("cursor")["additional_context"])
+
+    def test_codex_skips_a_resume_that_has_the_rules(self):
+        def codex(source, transcript=None, name="SessionStart"):
+            return self.run_loader("codex", {"hook_event_name": name, "source": source, "transcript_path": transcript})
+
+        first = codex("startup")["hookSpecificOutput"]
+        self.assertEqual(first["hookEventName"], "SessionStart")
+        self.assertEqual(codex(None, name="SubagentStart")["hookSpecificOutput"]["hookEventName"], "SubagentStart")
+        self.assertIn("hookSpecificOutput", codex("resume"))
+        saved = json.dumps({"type": "response_item", "text": first["additionalContext"]}) + "\n"
+        transcript = self.write("t.jsonl", saved)
+        self.assertEqual(codex("resume", transcript), {})
+        self.write("t.jsonl", saved + '{"type":"compacted"}\n')
+        self.assertIn("hookSpecificOutput", codex("resume", transcript))
+        self.write("t.jsonl", saved)
+        self.write(".agents/rules/b.md", "Rule B changed")
+        self.assertIn("hookSpecificOutput", codex("resume", transcript))
+
+
 if __name__ == "__main__":
     unittest.main()
