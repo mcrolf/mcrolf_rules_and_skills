@@ -9,7 +9,7 @@ This repository contains:
 | Path | Role |
 | --- | --- |
 | `AGENTS.md` | Discovery, precedence, and where to read rules and skills |
-| `rules/*.md` | Always-on rules: parallel delegation, writing, token efficiency, domain language, clean code, ongoing development. `rules/*.mdc` symlinks to the same file for Cursor |
+| `rules/*.md` | Always-on rules: privacy and permissions, parallel delegation, writing, token efficiency, domain language, clean code, ongoing development. `rules/*.mdc` symlinks to the same file for Cursor |
 | `skills/*/SKILL.md` | `clean-code`, `frontend-design`, `knowledge-bank`, `liquid-aqua-ui`, `project-inventory`, `pull-request`, `react-best-practices`, `tough-critic`, `web-security`. Each skill folder is standalone |
 | `hooks/*.py` | Claude Code hooks that enforce two of the rules |
 | `.githooks/pre-commit` | Stops a commit here when a skill's copy of a rule is out of date |
@@ -33,6 +33,7 @@ A rule is always on. The agent applies every rule before it plans or starts a ta
 | [`domain-language`](rules/domain-language.md) | Use the project's own names for things in code, UI, docs, and chat. Point out a term that does not match the codebase. Do not add a second name for something that already exists. |
 | [`ongoing-development`](rules/ongoing-development.md) | Start each new feature on its own branch, never on `main`. When the work is done and its checks pass, commit and push. Ask before opening a pull request. |
 | [`parallel-delegation`](rules/parallel-delegation.md) | Hand independent subtasks to subagents so they run at the same time without getting in the way of work in progress. Pick the model that fits each subtask, and keep expensive models off simple work. |
+| [`privacy-and-permissions`](rules/privacy-and-permissions.md) | Leave permissions, secrets, and private data alone. Never spy on people, get around a block, or hide a mistake. Ask before risky steps such as using `sudo`, capturing the screen, uploading files, or deleting work. Mark warnings with `PRIVACY FLAG:`. |
 | [`token-efficiency`](rules/token-efficiency.md) | Read, search, edit, and reply with less waste. Still finish the whole task, and never skip security, error handling, accessibility, or verification to save tokens. |
 | [`writing`](rules/writing.md) | Write product copy from real facts, not marketing templates. Write guides and docs in plain words a newcomer can follow. Use no em dashes. |
 
