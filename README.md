@@ -9,9 +9,9 @@ This repository contains:
 | Path | Role |
 | --- | --- |
 | `AGENTS.md` | Discovery, precedence, and where to read rules and skills |
-| `rules/*.md` | Always-on rules: parallel delegation, writing, token efficiency, domain language, clean code, ongoing development. `rules/*.mdc` symlinks to the same file for Cursor |
+| `rules/*.md` | Always-on rules: privacy and permissions, parallel delegation, writing, token efficiency, domain language, clean code, ongoing development. `rules/*.mdc` symlinks to the same file for Cursor |
 | `skills/*/SKILL.md` | `clean-code`, `frontend-design`, `knowledge-bank`, `liquid-aqua-ui`, `project-inventory`, `pull-request`, `react-best-practices`, `tough-critic`, `web-security`. Each skill folder is standalone |
-| `hooks/*.py` | Claude Code hooks that enforce two of the rules |
+| `hooks/*.py` | A hook that loads these rules into Codex and Cursor, and Claude Code hooks that enforce two of the rules |
 | `.githooks/pre-commit` | Stops a commit here when a skill's copy of a rule is out of date |
 | `scripts/sync-skill-references.sh` | Copies rules and the clean-code and web-security skill folders into the skills that bundle them. `--check` reports stale copies |
 
@@ -33,6 +33,7 @@ A rule is always on. The agent applies every rule before it plans or starts a ta
 | [`domain-language`](rules/domain-language.md) | Use the project's own names for things in code, UI, docs, and chat. Point out a term that does not match the codebase. Do not add a second name for something that already exists. |
 | [`ongoing-development`](rules/ongoing-development.md) | Start each new feature on its own branch, never on `main`. When the work is done and its checks pass, commit and push. Ask before opening a pull request. |
 | [`parallel-delegation`](rules/parallel-delegation.md) | Hand independent subtasks to subagents so they run at the same time without getting in the way of work in progress. Pick the model that fits each subtask, and keep expensive models off simple work. |
+| [`privacy-and-permissions`](rules/privacy-and-permissions.md) | Leave permissions, secrets, and private data alone. Never spy on people, get around a block, or hide a mistake. Ask before risky steps such as using `sudo`, capturing the screen, uploading files, or deleting work. Mark warnings with `PRIVACY FLAG:`. |
 | [`token-efficiency`](rules/token-efficiency.md) | Read, search, edit, and reply with less waste. Still finish the whole task, and never skip security, error handling, accessibility, or verification to save tokens. |
 | [`writing`](rules/writing.md) | Write product copy from real facts, not marketing templates. Write guides and docs in plain words a newcomer can follow. Use no em dashes. |
 
@@ -87,18 +88,18 @@ The provider prompts below assume this install is done.
 
 ## Codex
 
-Codex loads global instructions from `~/.codex/AGENTS.md` and user skills from `~/.agents/skills`. Paste this in Codex:
+Codex loads global instructions from `~/.codex/AGENTS.md` and user skills from `~/.agents/skills`. It cannot import other files, so a hook reads `~/.agents/AGENTS.md` and every rule when a session starts. Edits to those files reach the next session on their own. Paste this in Codex:
 
 ```text
-Point Codex at my shared agent instructions.
+Make Codex load my shared agent instructions at the start of every session.
 
-Write ~/.codex/AGENTS.md as a short pointer. It should tell Codex to read and follow ~/.agents/AGENTS.md before starting any task, treat that file as the source of truth for rules and skills, and report it if the file cannot be read. Do not paste the rule text into ~/.codex/AGENTS.md.
+- Copy hooks/load-shared-rules.py to ~/.agents/hooks/load-shared-rules.py. Use a copy so the hook keeps working when this repository changes branches.
+- In ~/.codex/hooks.json, add a SessionStart hook and a SubagentStart hook. Each one is a command hook that runs "/usr/bin/python3 \"$HOME/.agents/hooks/load-shared-rules.py\" codex" with "timeout": 15 and "additionalContextLimit": 20000. Keep any hooks already there.
+- At the top of ~/.codex/AGENTS.md, add a short note: if the text "Shared agent rules loaded" is not in context, read and follow ~/.agents/AGENTS.md before starting any task, and report it if that file cannot be read. Keep the rest of the file.
+- Do not install these skills under ~/.codex/skills. Codex already reads ~/.agents/skills, and a second copy would list each skill twice.
+- Do not replace a repository AGENTS.md. That file is for the project, and Codex loads it in addition to ~/.codex/AGENTS.md.
 
-Do not install these skills under ~/.codex/skills. Codex already reads ~/.agents/skills, and a second copy would list each skill twice.
-
-Do not replace a repository AGENTS.md. That file is for the project, and Codex loads it in addition to ~/.codex/AGENTS.md.
-
-When you finish, tell me how to confirm the skills clean-code, frontend-design, knowledge-bank, liquid-aqua-ui, project-inventory, pull-request, react-best-practices, tough-critic, and web-security are available. If a new skill does not appear, tell me to restart Codex.
+When you finish, tell me to run codex in a terminal, type /hooks, and trust both new hooks. Codex skips hooks until I trust them.
 ```
 
 ## Claude
@@ -117,25 +118,19 @@ When you finish, tell me to start a new session and run /context, and to expect 
 
 ## Cursor
 
-Cursor loads user skills from `~/.agents/skills` on this machine. It does not load `~/.agents/AGENTS.md` outside the project that contains it. Paste this in Cursor:
+T3 Code calls this provider Grok Build. Cursor loads user skills from `~/.agents/skills` and `~/.claude/skills`. It does not load `~/.agents/AGENTS.md` or `~/.cursor/rules/` in every session, so a hook reads the rules for it. Paste this in Cursor:
 
 ```text
-Make Cursor follow my shared agent instructions in every project, and confirm the skills from this repository are visible.
+Make Cursor load my shared agent instructions in every session.
 
-Check that clean-code, frontend-design, knowledge-bank, liquid-aqua-ui, project-inventory, pull-request, react-best-practices, tough-critic, and web-security resolve from ~/.agents/skills. Do not copy them unless one is missing.
+- Copy hooks/load-shared-rules.py to ~/.agents/hooks/load-shared-rules.py. Use a copy so the hook keeps working when this repository changes branches.
+- In ~/.cursor/hooks.json, set "version" to 1 and add a sessionStart hook that runs "/usr/bin/python3 \"$HOME/.agents/hooks/load-shared-rules.py\" cursor" with "timeout": 15. Keep any hooks already there.
+- Check that each skill in ~/.agents/skills is available. If ~/.cursor/skills has a different skill with the same name, tell me. Do not delete it.
 
-Cursor does not load ~/.agents/AGENTS.md globally. Add this User Rule in Customize, under Rules:
-
-Before starting any task, read and follow ~/.agents/AGENTS.md. It is the source of truth for shared global instructions, rule and skill discovery, precedence, and supporting resources. If it cannot be read, report the missing source of truth instead of silently proceeding without it.
-
-If you cannot edit User Rules yourself, show me that text and tell me to paste it under Customize → Rules → User Rules. Do not inline the rule files into that text. The rule tells Agent to read the file.
-
-Do not link these rules into a project's .cursor/rules unless I ask for that project. The .mdc names are symlinks to the .md rules, with alwaysApply set, and Cursor loads those names from .cursor/rules. The User Rule is what covers every project.
-
-When you finish, tell me to confirm the nine skills under Customize → Skills.
+When you finish, tell me to quit and reopen Cursor or T3 Code once. A workspace that was already open keeps its old hook settings until then.
 ```
 
-`~/.agents/skills` stays on this machine. Cursor does not copy it to Cloud Agents, Agents Window remote SSH, or self-hosted workers. To use the same skills there, paste this as well:
+The hook and `~/.agents/skills` stay on this machine. Cursor does not copy them to Cloud Agents, Agents Window remote SSH, or self-hosted workers. To use the same skills there, paste this as well:
 
 ```text
 Link the skills from this repository into ~/.cursor/skills so I can sync them for Cloud Agents. Skip any destination that is already a real directory, and tell me which ones you skipped. Then tell me to turn on Settings → Agents → Sync Skills for Cloud Agents. Only ~/.cursor/skills syncs, and the synced skills stay private to me.
@@ -143,7 +138,7 @@ Link the skills from this repository into ~/.cursor/skills so I can sync them fo
 
 ## Hooks
 
-A hook is a small script that runs by itself at a set moment. These hooks work in Claude Code only.
+A hook is a small script that runs by itself at a set moment. `load-shared-rules.py` is covered in the Codex and Cursor sections. The two hooks below work in Claude Code only.
 
 | Script | When it runs | What it does |
 | --- | --- | --- |
@@ -157,7 +152,7 @@ To turn the hooks on, paste this in Claude Code:
 ```text
 Turn on the hooks from this repository for every Claude Code project.
 
-- Link each script in hooks/, except test_hooks.py, into ~/.agents/hooks/.
+- Link hooks/protect-default-branch.py and hooks/flag-em-dashes.py into ~/.agents/hooks/.
 - In ~/.claude/settings.json, add a PreToolUse hook with the matcher "Edit|Write|NotebookEdit|Bash" that runs "$HOME/.agents/hooks/protect-default-branch.py".
 - In the same file, add a PostToolUse hook with the matcher "Edit|Write|NotebookEdit" that runs "$HOME/.agents/hooks/flag-em-dashes.py".
 - Keep every other setting. Run the scripts directly, not through python3. Python exits with code 2 when a script is missing, and Claude Code reads code 2 as "block".
@@ -173,7 +168,7 @@ To test all the hooks, run `python3 hooks/test_hooks.py`. You should see `OK` on
 
 ## T3 Code
 
-T3 Code does not keep its own rules or skills. It runs Codex, Claude Code, or Cursor, and it lists whatever that provider already loads. In a T3 session, paste the shared prompt if you have not yet, then paste the prompt for the provider that session is using. If that Claude instance has a custom `CLAUDE_CONFIG_DIR`, say so in the Claude prompt.
+T3 Code does not keep its own rules or skills. It runs Codex, Claude Code, or Cursor (shown as Grok Build), and it lists whatever that provider already loads. In a T3 session, paste the shared prompt if you have not yet, then paste the prompt for the provider that session is using. If that Claude instance has a custom `CLAUDE_CONFIG_DIR`, say so in the Claude prompt.
 
 After the agent finishes, tell T3 to pick up the new files:
 
